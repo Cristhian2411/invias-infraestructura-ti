@@ -1,0 +1,99 @@
+version: '3.8'
+
+networks:
+  invias-dmz:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.10.0/24
+  invias-servicios:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.20.0/24
+
+volumes:
+  mysql-data:
+  samba-data:
+
+services:
+
+  # ── Servidor Web (Nginx) ──────────────────────────
+  webserver:
+    build: ./nginx
+    container_name: invias-web
+    ports:
+      - "80:80"
+    networks:
+      invias-dmz:
+        ipv4_address: 172.20.10.10
+    restart: always
+
+  # ── Base de Datos (MySQL) ─────────────────────────
+  database:
+    image: mysql:8.0
+    container_name: invias-db
+    environment:
+      MYSQL_ROOT_PASSWORD: invias2024
+      MYSQL_DATABASE: invias_db
+      MYSQL_USER: invias_user
+      MYSQL_PASSWORD: invias2024
+    volumes:
+      - mysql-data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      invias-servicios:
+        ipv4_address: 172.20.20.10
+    restart: always
+
+  # ── Servidor de Archivos (Samba) ──────────────────
+  samba:
+    image: dperson/samba
+    container_name: invias-samba
+    environment:
+      - TZ=America/Bogota
+    command: >
+      -u "invias;invias2024"
+      -s "documentos;/mnt/documentos;yes;no;no;invias"
+    volumes:
+      - samba-data:/mnt/documentos
+    ports:
+      - "445:445"
+      - "139:139"
+    networks:
+      invias-dmz:
+        ipv4_address: 172.20.10.30
+    restart: always
+
+  # ── Sincronización de Tiempo (NTP) ────────────────
+  ntp:
+    image: cturra/ntp
+    container_name: invias-ntp
+    ports:
+      - "1123:123/udp"
+    networks:
+      invias-dmz:
+        ipv4_address: 172.20.10.20
+    restart: always
+    cap_add:
+      - SYS_TIME
+
+  # ── Acceso Remoto (SSH) ───────────────────────────
+  ssh:
+    image: linuxserver/openssh-server
+    container_name: invias-ssh
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Bogota
+      - PASSWORD_ACCESS=true
+      - USER_PASSWORD=invias2024
+      - USER_NAME=admin_invias
+    ports:
+      - "2222:2222"
+    networks:
+      invias-servicios:
+        ipv4_address: 172.20.20.20
+    restart: always
+

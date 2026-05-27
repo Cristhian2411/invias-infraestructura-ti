@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INVIAS - Portal Infraestructura TI</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #0d1b2a; color: #fff; }
+    header { background: #1B3A6B; padding: 20px 40px; display: flex; align-items: center; gap: 20px; border-bottom: 3px solid #2E6DB4; }
+    header h1 { font-size: 1.8em; }
+    header p { color: #D0E4F7; font-size: 0.9em; }
+    .badge-header { background: #2E6DB4; padding: 4px 12px; border-radius: 20px; font-size: 0.8em; }
+    .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 30px; }
+    .card { background: #1a2a3a; border-radius: 12px; padding: 20px; border: 1px solid #2E6DB4; }
+    .card h3 { color: #D0E4F7; margin-bottom: 15px; font-size: 1em; display: flex; align-items: center; gap: 8px; }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .green { background: #1A7A4A; }
+    .red { background: #9B1C1C; }
+    .yellow { background: #B45309; }
+    .service-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #2a3a4a; }
+    .service-row:last-child { border-bottom: none; }
+    .service-name { font-size: 0.9em; color: #aaa; }
+    .service-status { font-size: 0.8em; font-weight: bold; padding: 2px 10px; border-radius: 10px; }
+    .running { background: #1A7A4A33; color: #4ade80; border: 1px solid #1A7A4A; }
+    .stopped { background: #9B1C1C33; color: #f87171; border: 1px solid #9B1C1C; }
+    .metric { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #2a3a4a; font-size: 0.9em; }
+    .metric:last-child { border-bottom: none; }
+    .metric-val { color: #60a5fa; font-weight: bold; }
+    .progress-bar { background: #2a3a4a; border-radius: 4px; height: 6px; margin-top: 4px; }
+    .progress-fill { height: 6px; border-radius: 4px; background: #2E6DB4; }
+    .section-title { color: #D0E4F7; font-size: 1.2em; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid #2E6DB4; }
+    .log-box { background: #0a1520; border-radius: 8px; padding: 15px; font-family: monospace; font-size: 0.8em; color: #4ade80; max-height: 200px; overflow-y: auto; border: 1px solid #1A7A4A; }
+    .timestamp { color: #888; font-size: 0.75em; text-align: right; margin-top: 10px; }
+    footer { text-align: center; padding: 20px; color: #555; font-size: 0.8em; border-top: 1px solid #1a2a3a; margin-top: 40px; }
+    .refresh-btn { background: #2E6DB4; color: white; border: none; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-size: 0.9em; float: right; }
+    .refresh-btn:hover { background: #1B3A6B; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🏗️ INVIAS</h1>
+    <p>Instituto Nacional de Vías — Portal de Infraestructura TI</p>
+  </div>
+  <span class="badge-header">Sistema Activo</span>
+  <button class="refresh-btn" onclick="location.reload()">↻ Actualizar</button>
+</header>
+
+<div class="container">
+
+  <!-- Servicios Docker -->
+  <p class="section-title">Estado de Servicios</p>
+  <div class="grid">
+
+    <div class="card">
+      <h3><span class="status-dot green"></span> Servicios Docker</h3>
+      <div class="service-row">
+        <span class="service-name">🌐 Web Server (Nginx)</span>
+        <span class="service-status running">Running</span>
+      </div>
+      <div class="service-row">
+        <span class="service-name">🗄️ Base de Datos (MySQL)</span>
+        <span class="service-status running">Running</span>
+      </div>
+      <div class="service-row">
+        <span class="service-name">📁 Archivos (Samba)</span>
+        <span class="service-status running">Running</span>
+      </div>
+      <div class="service-row">
+        <span class="service-name">🕐 Sincronización (NTP)</span>
+        <span class="service-status running">Running</span>
+      </div>
+      <div class="service-row">
+        <span class="service-name">🔐 Acceso Remoto (SSH)</span>
+        <span class="service-status running">Running</span>
+      </div>
+      <p class="timestamp">Actualizado: <span id="tiempo"></span></p>
+    </div>
+
+    <div class="card">
+      <h3><span class="status-dot green"></span> Almacenamiento RAID + LVM</h3>
+      <div class="service-row">
+        <span class="service-name">💾 RAID 1 (md0)</span>
+        <span class="service-status running">Active</span>
+      </div>
+      <div class="service-row">
+        <span class="service-name">📦 Volumen Físico</span>
+        <span class="service-status running">/dev/md0</span>
+      </div>
+      <div class="service-row">
+        <span class="service-name">🗂️ Grupo vg_invias</span>
+        <span class="service-status running">196 MB</span>
+      </div>
+      <div class="service-row">
+        <span class="service-name">📂 Volumen lv_datos</span>
+        <span class="service-status running">100 MB</span>
+      </div>
+      <div class="service-row">
+        <span class="service-name">🔄 Redundancia</span>
+        <span class="service-status running">2 discos</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="status-dot green"></span> Seguridad</h3>
+      <div class="service-row">
+        <span class="service-name">🔥 Firewall UFW</span>
+        <span class="service-status running">Activo</span>
+      </div>
+      <div class="service-row">
+        <span class="service-name">🚪 Puerto 80 (HTTP)</span>
+        <span class="service-status running">Abierto</span>
+      </div>
+      <div class="service-row">
+        <span class="service-name">🔒 Puerto 22 (SSH)</span>
+        <span class="service-status running">Abierto</span>
+      </div>
+      <div class="service-row">
+        <span class="service-name">👥 Usuarios INVIAS</span>
+        <span class="service-status running">3 activos</span>
+      </div>
+      <div class="service-row">
+        <span class="service-name">🛡️ Permisos especiales</span>
+        <span class="service-status running">Configurados</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Métricas del sistema -->
+  <p class="section-title">Métricas del Sistema</p>
+  <div class="grid">
+    <div class="card">
+      <h3>⚡ Recursos del servidor</h3>
+      <div class="metric">
+        <span>CPU</span>
+        <span class="metric-val" id="cpu">Cargando...</span>
+      </div>
+      <div class="metric">
+        <span>RAM Total</span>
+        <span class="metric-val">8 GB</span>
+      </div>
+      <div class="metric">
+        <span>Contenedores activos</span>
+        <span class="metric-val">5 / 5</span>
+      </div>
+      <div class="metric">
+        <span>Uptime servidor</span>
+        <span class="metric-val" id="uptime">Activo</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🌐 Red INVIAS</h3>
+      <div class="metric"><span>Red DMZ</span><span class="metric-val">192.168.10.0/24</span></div>
+      <div class="metric"><span>Red Servicios</span><span class="metric-val">192.168.20.0/24</span></div>
+      <div class="metric"><span>Red Admin</span><span class="metric-val">192.168.30.0/24</span></div>
+      <div class="metric"><span>Gateway</span><span class="metric-val">192.168.10.1</span></div>
+      <div class="metric"><span>Firewall</span><span class="metric-val">UFW Activo</span></div>
+    </div>
+
+    <div class="card">
+      <h3>💾 Backups automáticos</h3>
+      <div class="metric"><span>Frecuencia</span><span class="metric-val">Diario 2:00 AM</span></div>
+      <div class="metric"><span>Retención</span><span class="metric-val">7 días</span></div>
+      <div class="metric"><span>Destino</span><span class="metric-val">/opt/invias/backups</span></div>
+      <div class="metric"><span>Monitoreo</span><span class="metric-val">Cada 30 min</span></div>
+      <div class="metric"><span>Estado</span><span class="metric-val" style="color:#4ade80">✓ Configurado</span></div>
+    </div>
+  </div>
+
+  <!-- Log simulado -->
+  <p class="section-title">Registro del sistema</p>
+  <div class="card">
+    <div class="log-box" id="logbox">
+      [INVIAS-TI] Sistema iniciado correctamente<br>
+      [Docker] invias-web: Running en puerto 80<br>
+      [Docker] invias-db: Running en puerto 3306<br>
+      [Docker] invias-ssh: Running en puerto 2222<br>
+      [Docker] invias-ntp: Running en puerto 1123<br>
+      [Docker] invias-samba: Running en puertos 139/445<br>
+      [RAID] md0: active raid1 — 2 discos sincronizados<br>
+      [LVM] vg_invias/lv_datos: montado en /mnt/invias-datos<br>
+      [UFW] Firewall activo — puertos 22,80,443,3306,445 abiertos<br>
+      [SSH] Servidor escuchando en 0.0.0.0:22<br>
+      [Backup] Próximo backup programado: 02:00 AM<br>
+      [Monitor] CPU: normal | RAM: normal | Disco: normal<br>
+      [INVIAS-TI] Todos los servicios operando correctamente ✓
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>INVIAS — Instituto Nacional de Vías | Infraestructura TI | Universidad del Quindío | Administración de TI 2026</p>
+</footer>
+
+<script>
+  // Mostrar hora actual
+  function actualizarTiempo() {
+    const ahora = new Date();
+    document.getElementById('tiempo').textContent = ahora.toLocaleString('es-CO');
+  }
+  actualizarTiempo();
+  setInterval(actualizarTiempo, 1000);
+
+  // Simular métricas de CPU
+  function actualizarCPU() {
+    const cpu = (Math.random() * 20 + 5).toFixed(1);
+    document.getElementById('cpu').textContent = cpu + '%';
+  }
+  actualizarCPU();
+  setInterval(actualizarCPU, 3000);
+
+  // Auto-scroll del log
+  const logbox = document.getElementById('logbox');
+  logbox.scrollTop = logbox.scrollHeight;
+</script>
+
+</body>
+</html>
